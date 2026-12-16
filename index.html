@@ -248,10 +248,16 @@
   </div>
 
   <script>
-    // --- SUPABASE KAPCSOLAT ---
+    // --- SUPABASE KAPCSOLAT (storage nélkül, hogy ne akadjon el adatvédelmi beállításoknál) ---
     const SUPABASE_URL = "https://gaoxwgtdwvetusskpunk.supabase.co";
     const SUPABASE_KEY = "sb_publishable_QYW368KUCfGAMLD2onDPwA_K9jPfKWS";
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false
+      }
+    });
 
     // --- SZÓKÉSZLET ---
     const WORD_POOL = [
@@ -288,42 +294,77 @@
 
       loginStatus.textContent = "Kapcsolódás a levéltárhoz...";
 
-      const { data: existing, error: fetchError } = await db
-        .from("tintaut_players")
-        .select("*")
-        .eq("player_name", name)
-        .maybeSingle();
-
-      if (fetchError) {
-        loginStatus.textContent = "Adatbázis hiba: " + fetchError.message;
-        return;
-      }
-
-      if (existing) {
-        if (existing.pin_code !== pin) {
-          loginStatus.textContent = "Hibás PIN-kód ehhez a névhez!";
-          return;
-        }
-        currentPlayer = existing;
-      } else {
-        const { data: created, error: insertError } = await db
+      try {
+        const { data: existing, error: fetchError } = await db
           .from("tintaut_players")
-          .insert([{ player_name: name, pin_code: pin, xp: 0, gold: 10, best_wpm: 0 }])
-          .select()
-          .single();
+          .select("*")
+          .eq("player_name", name)
+          .maybeSingle();
 
-        if (insertError) {
-          loginStatus.textContent = "Nem sikerült létrehozni a karaktert: " + insertError.message;
+        if (fetchError) {
+          loginStatus.textContent = "Adatbázis hiba: " + fetchError.message;
           return;
         }
-        currentPlayer = created;
-      }
 
-      loginStatus.textContent = "";
-      updateStatsUI();
-      loginView.classList.add("hidden");
-      gameView.classList.remove("hidden");
-      loadLeaderboard();
+        if (existing) {
+          if (existing.pin_code !== pin) {
+            loginStatus.textContent = "Hibás PIN-kód ehhez a névhez!";
+            return;
+          }
+          currentPlayer = existing;
+        } else {
+          const { data: created, error: insertError } = await db
+            .from("tintaut_players")
+            .insert([{ player_name: name, pin_code: pin, xp: 0, gold: 10, best_wpm: 0 }])
+            .select()
+            .single();
+
+          if (insertError) {
+            loginStatus.textContent = "Nem sikerült létrehozni a karaktert: " + insertError.message;
+            return;
+          }
+          currentPlayer = created;
+        }
+
+        loginStatus.textContent = "";
+        updateStatsUI();
+        loginView.classList.add("hidden");
+        gameView.classList.remove("hidden");
+        loadLeaderboard();
+      } catch (err) {
+        loginStatus.textContent = "Váratlan hiba: " + err.message;
+      }
     });
 
-    document.getElementById("logout-btn").addEventListener("click", () =>
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      currentPlayer = null;
+      gameView.classList.add("hidden");
+      loginView.classList.remove("hidden");
+      typingInput.disabled = true;
+      targetWordEl.textContent = "Kattints az Indításra!";
+      gameStatus.textContent = "";
+    });
+
+    function updateStatsUI() {
+      document.getElementById("stat-name").textContent = currentPlayer.player_name;
+      document.getElementById("stat-xp").textContent = currentPlayer.xp;
+      document.getElementById("stat-gold").textContent = currentPlayer.gold;
+      document.getElementById("stat-wpm").textContent = currentPlayer.best_wpm;
+    }
+
+    // --- GÉPELÉS LOGIKA ---
+    document.getElementById("start-btn").addEventListener("click", () => {
+      const shuffled = [...WORD_POOL].sort(() => Math.random() - 0.5);
+      roundWords = shuffled.slice(0, 5);
+      currentIndex = 0;
+      totalChars = roundWords.reduce((sum, w) => sum + w.length, 0);
+      startTime = Date.now();
+
+      gameStatus.textContent = "";
+      typingInput.disabled = false;
+      typingInput.value = "";
+      showCurrentWord();
+      typingInput.focus();
+    });
+
+    function showCurrent
