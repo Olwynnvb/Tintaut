@@ -1,0 +1,334 @@
+:root {
+  --parchment-light: #f4e8c1;
+  --parchment-dark: #e2cfa1;
+  --ink-main: #2b1d0e;
+  --ink-muted: #5c4328;
+  --accent-red: #8b261d;
+  --accent-gold: #b8860b;
+  --border-ink: #4a3219;
+}
+
+* {
+  box-sizing: border-box;
+  font-family: "Georgia", "Times New Roman", serif;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at center, #3b2a1a 0%, #1c130b 100%);
+  color: var(--ink-main);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.scroll-container {
+  width: 100%;
+  max-width: 840px;
+  background: linear-gradient(135deg, var(--parchment-light) 0%, var(--parchment-dark) 100%);
+  border: 4px double var(--border-ink);
+  border-radius: 10px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7), inset 0 0 40px rgba(139, 90, 43, 0.25);
+  padding: 30px 36px;
+}
+
+h1 {
+  margin: 0 0 6px 0;
+  text-align: center;
+  font-size: 2.3rem;
+  color: var(--accent-red);
+  letter-spacing: 1px;
+  text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.subtitle {
+  text-align: center;
+  color: var(--ink-muted);
+  font-style: italic;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border-ink);
+  padding-bottom: 12px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.card {
+  background: rgba(255, 250, 235, 0.55);
+  border: 1px solid var(--border-ink);
+  border-radius: 6px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+input[type="text"],
+input[type="password"] {
+  padding: 10px 14px;
+  font-size: 1.05rem;
+  border: 2px solid var(--border-ink);
+  border-radius: 5px;
+  background: #fffdf7;
+  color: var(--ink-main);
+  outline: none;
+}
+
+input:focus {
+  border-color: var(--accent-red);
+}
+
+button {
+  padding: 10px 20px;
+  font-size: 1.05rem;
+  font-weight: bold;
+  color: #f9f1dc;
+  background: var(--accent-red);
+  border: 2px solid #4a120d;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+button:hover {
+  background: #a32e23;
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+button.secondary {
+  background: var(--ink-muted);
+  border-color: var(--ink-main);
+}
+
+button.secondary:hover {
+  background: #6f5232;
+}
+
+.stats-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: rgba(74, 50, 25, 0.1);
+  padding: 12px 16px;
+  border-radius: 6px;
+  border: 1px solid var(--border-ink);
+  margin-bottom: 20px;
+  font-weight: bold;
+}
+
+/* --- RADIÁN MENÜ --- */
+.radial-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.hint-text {
+  font-size: 0.92rem;
+  color: var(--ink-muted);
+  font-style: italic;
+}
+
+.radial-stage {
+  position: relative;
+  width: 440px;
+  height: 440px;
+  max-width: 100%;
+  margin: 10px auto 6px auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.radial-ring {
+  position: absolute;
+  width: 310px;
+  height: 310px;
+  border-radius: 50%;
+  border: 2px dashed rgba(74, 50, 25, 0.45);
+  box-shadow: inset 0 0 24px rgba(184, 134, 11, 0.15);
+  pointer-events: none;
+}
+
+.radial-center {
+  position: relative;
+  z-index: 2;
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8e2 0%, #ead39c 100%);
+  border: 3px double var(--border-ink);
+  box-shadow: 0 6px 16px rgba(43, 29, 14, 0.25);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 8px;
+}
+
+.radial-center-title {
+  font-size: 0.95rem;
+  font-weight: bold;
+  color: var(--accent-red);
+  letter-spacing: 1px;
+}
+
+.radial-center-sub {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  margin-top: 3px;
+}
+
+.radial-node {
+  position: absolute;
+  z-index: 3;
+  width: 116px;
+  min-height: 76px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 3px;
+  transform: translate(calc(-50% + var(--rx, 0px)), calc(-50% + var(--ry, 0px)));
+  left: 50%;
+  top: 50%;
+}
+
+.radial-node:hover {
+  transform: translate(calc(-50% + var(--rx, 0px)), calc(-50% + var(--ry, 0px))) scale(1.05);
+  box-shadow: 0 6px 14px rgba(43, 29, 14, 0.28);
+}
+
+.radial-node:active {
+  transform: translate(calc(-50% + var(--rx, 0px)), calc(-50% + var(--ry, 0px))) scale(0.97);
+}
+
+.radial-node.locked {
+  background: rgba(92, 67, 40, 0.78);
+  border-color: var(--ink-muted);
+  color: #f4e8c1;
+  opacity: 0.85;
+}
+
+.radial-node.locked:hover {
+  background: rgba(92, 67, 40, 0.9);
+}
+
+.radial-icon {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.radial-label {
+  font-size: 0.86rem;
+  line-height: 1.15;
+}
+
+.radial-badge {
+  font-size: 0.7rem;
+  opacity: 0.88;
+  font-weight: normal;
+}
+
+/* --- KÜLDETÉS NÉZET --- */
+.quest-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.target-word {
+  font-size: 2.2rem;
+  text-align: center;
+  letter-spacing: 2px;
+  margin: 18px 0;
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px dashed var(--border-ink);
+  border-radius: 6px;
+  color: var(--ink-main);
+  user-select: none;
+}
+
+.typing-input {
+  width: 100%;
+  text-align: center;
+  font-size: 1.5rem !important;
+  padding: 12px !important;
+}
+
+.status-msg {
+  text-align: center;
+  min-height: 24px;
+  margin-top: 10px;
+  font-weight: bold;
+  color: var(--accent-red);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+th,
+td {
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(74, 50, 25, 0.3);
+  text-align: left;
+}
+
+th {
+  background: rgba(74, 50, 25, 0.15);
+  color: var(--ink-main);
+}
+
+@media (max-width: 540px) {
+  .scroll-container {
+    padding: 20px 16px;
+  }
+
+  .radial-stage {
+    width: 320px;
+    height: 320px;
+  }
+
+  .radial-ring {
+    width: 225px;
+    height: 225px;
+  }
+
+  .radial-center {
+    width: 92px;
+    height: 92px;
+  }
+
+  .radial-node {
+    width: 96px;
+    min-height: 64px;
+    padding: 6px;
+  }
+}

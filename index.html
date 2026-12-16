@@ -4,179 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tintaút – Krónikások Próbája</title>
-  <style>
-    :root {
-      --parchment-light: #f4e8c1;
-      --parchment-dark: #e2cfa1;
-      --ink-main: #2b1d0e;
-      --ink-muted: #5c4328;
-      --accent-red: #8b261d;
-      --accent-gold: #b8860b;
-      --border-ink: #4a3219;
-    }
-
-    * {
-      box-sizing: border-box;
-      font-family: "Georgia", "Times New Roman", serif;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: radial-gradient(circle at center, #3b2a1a 0%, #1c130b 100%);
-      color: var(--ink-main);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-    }
-
-    .scroll-container {
-      width: 100%;
-      max-width: 820px;
-      background: linear-gradient(135deg, var(--parchment-light) 0%, var(--parchment-dark) 100%);
-      border: 4px double var(--border-ink);
-      border-radius: 10px;
-      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7), inset 0 0 40px rgba(139, 90, 43, 0.25);
-      padding: 30px 36px;
-    }
-
-    h1 {
-      margin: 0 0 6px 0;
-      text-align: center;
-      font-size: 2.3rem;
-      color: var(--accent-red);
-      letter-spacing: 1px;
-      text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.5);
-    }
-
-    .subtitle {
-      text-align: center;
-      color: var(--ink-muted);
-      font-style: italic;
-      margin-bottom: 24px;
-      border-bottom: 1px solid var(--border-ink);
-      padding-bottom: 12px;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .card {
-      background: rgba(255, 250, 235, 0.55);
-      border: 1px solid var(--border-ink);
-      border-radius: 6px;
-      padding: 20px;
-      margin-bottom: 20px;
-    }
-
-    .form-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      justify-content: center;
-      margin-top: 12px;
-    }
-
-    input[type="text"], input[type="password"] {
-      padding: 10px 14px;
-      font-size: 1.05rem;
-      border: 2px solid var(--border-ink);
-      border-radius: 5px;
-      background: #fffdf7;
-      color: var(--ink-main);
-      outline: none;
-    }
-
-    input:focus {
-      border-color: var(--accent-red);
-    }
-
-    button {
-      padding: 10px 20px;
-      font-size: 1.05rem;
-      font-weight: bold;
-      color: #f9f1dc;
-      background: var(--accent-red);
-      border: 2px solid #4a120d;
-      border-radius: 5px;
-      cursor: pointer;
-      transition: transform 0.1s, background 0.2s;
-    }
-
-    button:hover {
-      background: #a32e23;
-    }
-
-    button:active {
-      transform: scale(0.98);
-    }
-
-    button.secondary {
-      background: var(--ink-muted);
-      border-color: var(--ink-main);
-    }
-
-    .stats-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      background: rgba(74, 50, 25, 0.1);
-      padding: 12px 16px;
-      border-radius: 6px;
-      border: 1px solid var(--border-ink);
-      margin-bottom: 20px;
-      font-weight: bold;
-    }
-
-    .target-word {
-      font-size: 2.2rem;
-      text-align: center;
-      letter-spacing: 2px;
-      margin: 18px 0;
-      padding: 14px;
-      background: rgba(255, 255, 255, 0.6);
-      border: 1px dashed var(--border-ink);
-      border-radius: 6px;
-      color: var(--ink-main);
-      user-select: none;
-    }
-
-    .typing-input {
-      width: 100%;
-      text-align: center;
-      font-size: 1.5rem !important;
-      padding: 12px !important;
-    }
-
-    .status-msg {
-      text-align: center;
-      min-height: 24px;
-      margin-top: 10px;
-      font-weight: bold;
-      color: var(--accent-red);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 10px;
-    }
-
-    th, td {
-      padding: 8px 10px;
-      border-bottom: 1px solid rgba(74, 50, 25, 0.3);
-      text-align: left;
-    }
-
-    th {
-      background: rgba(74, 50, 25, 0.15);
-      color: var(--ink-main);
-    }
-  </style>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="scroll-container">
@@ -197,7 +25,7 @@
       <div id="login-status" class="status-msg"></div>
     </div>
 
-    <!-- JÁTÉKTÉR -->
+    <!-- JÁTÉKTÉR (BELÉPÉS UTÁN) -->
     <div id="game-view" class="hidden">
       <div class="stats-bar">
         <span>👤 <span id="stat-name">-</span></span>
@@ -207,8 +35,31 @@
         <button id="logout-btn" class="secondary" style="padding: 6px 12px; font-size: 0.9rem;">Kilépés</button>
       </div>
 
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
+      <!-- RADIÁN MENÜ -->
+      <div id="radial-menu-view" class="card">
+        <div class="radial-header">
+          <strong>🧭 Krónikás Iránytű – Válassz ösvényt</strong>
+          <span class="hint-text">Kattints egy menüpontra az indításhoz</span>
+        </div>
+
+        <div class="radial-stage" id="radial-stage" aria-label="Radián menü">
+          <div class="radial-ring"></div>
+          <div class="radial-center">
+            <div class="radial-center-title">TINTAÚT</div>
+            <div id="radial-center-sub" class="radial-center-sub">Válassz célt</div>
+          </div>
+          <!-- A sugárirányú gombokat a game.js helyezi el körben -->
+        </div>
+
+        <div id="radial-status" class="status-msg"></div>
+      </div>
+
+      <!-- GYORSÍRÁSI KÜLDETÉS NÉZET -->
+      <div id="typing-quest-view" class="card hidden">
+        <div class="quest-topbar">
+          <button id="back-to-menu-btn" class="secondary" style="padding: 6px 12px; font-size: 0.9rem;">
+            ← Radián menü
+          </button>
           <strong>📜 Gyorsírási Küldetés (5 szó)</strong>
           <span id="progress-text">Készen állsz?</span>
         </div>
@@ -223,6 +74,7 @@
         <div id="game-status" class="status-msg"></div>
       </div>
 
+      <!-- RANGLISTA -->
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <strong>🏆 Krónikások Dicsőségfala (Élő Ranglista)</strong>
@@ -246,234 +98,8 @@
     </div>
   </div>
 
-  <script>
-    // --- SUPABASE REST API KAPCSOLAT (storage nélkül) ---
-    const SUPABASE_URL = "https://gaoxwgtdwvetusskpunk.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_QYW368KUCfGAMLD2onDPwA_K9jPfKWS";
-    const REST_URL = `${SUPABASE_URL}/rest/v1/tintaut_players`;
-
-    async function sbRequest(pathAndQuery, options = {}) {
-      const response = await fetch(`${REST_URL}${pathAndQuery}`, {
-        ...options,
-        headers: {
-          "apikey": SUPABASE_KEY,
-          "Authorization": `Bearer ${SUPABASE_KEY}`,
-          "Content-Type": "application/json",
-          ...(options.headers || {})
-        }
-      });
-
-      const text = await response.text();
-      let data = null;
-      if (text) {
-        try {
-          data = JSON.parse(text);
-        } catch {
-          data = text;
-        }
-      }
-
-      if (!response.ok) {
-        const msg = (data && (data.message || data.error_description || data.hint)) || `HTTP ${response.status}`;
-        throw new Error(msg);
-      }
-
-      return data;
-    }
-
-    // --- SZÓKÉSZLET ---
-    const WORD_POOL = [
-      "pergamen", "tintatartó", "lúdtoll", "krónikás", "varázskönyv",
-      "csillagkép", "ősi tekercs", "kardforgató", "bölcsesség", "labirintus",
-      "sárkánytűz", "ezüstpénz", "titkosírás", "kalandor", "kristálygömb",
-      "lovagvár", "árnyékjáró", "főnixmadár", "alkimista", "kovácsműhely"
-    ];
-
-    let currentPlayer = null;
-    let roundWords = [];
-    let currentIndex = 0;
-    let startTime = 0;
-    let totalChars = 0;
-
-    // --- ELEMEK ---
-    const loginView = document.getElementById("login-view");
-    const gameView = document.getElementById("game-view");
-    const loginStatus = document.getElementById("login-status");
-    const gameStatus = document.getElementById("game-status");
-    const targetWordEl = document.getElementById("target-word");
-    const typingInput = document.getElementById("typing-input");
-    const progressText = document.getElementById("progress-text");
-
-    // --- BEJELENTKEZÉS / REGISZTRÁCIÓ ---
-    document.getElementById("login-btn").addEventListener("click", async () => {
-      const name = document.getElementById("player-name").value.trim();
-      const pin = document.getElementById("player-pin").value.trim();
-
-      if (!name || !pin) {
-        loginStatus.textContent = "Add meg a neved és a PIN-kódot is!";
-        return;
-      }
-
-      loginStatus.textContent = "Kapcsolódás a levéltárhoz...";
-
-      try {
-        const query = `?player_name=eq.${encodeURIComponent(name)}&select=*`;
-        const rows = await sbRequest(query, { method: "GET" });
-        const existing = Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
-
-        if (existing) {
-          if (existing.pin_code !== pin) {
-            loginStatus.textContent = "Hibás PIN-kód ehhez a névhez!";
-            return;
-          }
-          currentPlayer = existing;
-        } else {
-          const createdRows = await sbRequest("", {
-            method: "POST",
-            headers: { "Prefer": "return=representation" },
-            body: JSON.stringify([{
-              player_name: name,
-              pin_code: pin,
-              xp: 0,
-              gold: 10,
-              best_wpm: 0
-            }])
-          });
-          currentPlayer = Array.isArray(createdRows) ? createdRows[0] : createdRows;
-        }
-
-        loginStatus.textContent = "";
-        updateStatsUI();
-        loginView.classList.add("hidden");
-        gameView.classList.remove("hidden");
-        loadLeaderboard();
-      } catch (err) {
-        loginStatus.textContent = "Hiba: " + err.message;
-      }
-    });
-
-    document.getElementById("logout-btn").addEventListener("click", () => {
-      currentPlayer = null;
-      gameView.classList.add("hidden");
-      loginView.classList.remove("hidden");
-      typingInput.disabled = true;
-      targetWordEl.textContent = "Kattints az Indításra!";
-      gameStatus.textContent = "";
-    });
-
-    function updateStatsUI() {
-      document.getElementById("stat-name").textContent = currentPlayer.player_name;
-      document.getElementById("stat-xp").textContent = currentPlayer.xp;
-      document.getElementById("stat-gold").textContent = currentPlayer.gold;
-      document.getElementById("stat-wpm").textContent = currentPlayer.best_wpm;
-    }
-
-    // --- GÉPELÉS LOGIKA ---
-    document.getElementById("start-btn").addEventListener("click", () => {
-      const shuffled = [...WORD_POOL].sort(() => Math.random() - 0.5);
-      roundWords = shuffled.slice(0, 5);
-      currentIndex = 0;
-      totalChars = roundWords.reduce((sum, w) => sum + w.length, 0);
-      startTime = Date.now();
-
-      gameStatus.textContent = "";
-      typingInput.disabled = false;
-      typingInput.value = "";
-      showCurrentWord();
-      typingInput.focus();
-    });
-
-    function showCurrentWord() {
-      progressText.textContent = `Szó: ${currentIndex + 1} / ${roundWords.length}`;
-      targetWordEl.textContent = roundWords[currentIndex];
-    }
-
-    typingInput.addEventListener("input", async () => {
-      const expected = roundWords[currentIndex];
-      const typed = typingInput.value;
-
-      if (typed === expected) {
-        currentIndex++;
-        typingInput.value = "";
-
-        if (currentIndex < roundWords.length) {
-          showCurrentWord();
-        } else {
-          await finishRound();
-        }
-      }
-    });
-
-    async function finishRound() {
-      typingInput.disabled = true;
-      const elapsedMinutes = (Date.now() - startTime) / 60000;
-      const wpm = Math.max(1, Math.round((totalChars / 5) / elapsedMinutes));
-      const earnedXp = 25 + Math.round(wpm * 0.5);
-      const earnedGold = 5 + Math.floor(wpm / 10);
-
-      const newXp = currentPlayer.xp + earnedXp;
-      const newGold = currentPlayer.gold + earnedGold;
-      const newBestWpm = Math.max(currentPlayer.best_wpm, wpm);
-
-      targetWordEl.textContent = "Küldetés teljesítve!";
-      progressText.textContent = "Kész!";
-      gameStatus.textContent = `Sebesség: ${wpm} WPM | Jutalom: +${earnedXp} XP, +${earnedGold} arany. Mentés...`;
-
-      try {
-        const updatedRows = await sbRequest(`?id=eq.${encodeURIComponent(currentPlayer.id)}`, {
-          method: "PATCH",
-          headers: { "Prefer": "return=representation" },
-          body: JSON.stringify({
-            xp: newXp,
-            gold: newGold,
-            best_wpm: newBestWpm,
-            updated_at: new Date().toISOString()
-          })
-        });
-
-        currentPlayer = Array.isArray(updatedRows) ? updatedRows[0] : updatedRows;
-        updateStatsUI();
-        gameStatus.textContent = `✅ Mentve! Sebesség: ${wpm} WPM (+${earnedXp} XP, +${earnedGold} arany)`;
-        loadLeaderboard();
-      } catch (err) {
-        gameStatus.textContent = "Hiba a mentésnél: " + err.message;
-      }
-    }
-
-    // --- RANGLISTA ---
-    async function loadLeaderboard() {
-      const tbody = document.getElementById("leaderboard-body");
-      try {
-        const data = await sbRequest("?select=player_name,xp,gold,best_wpm&order=xp.desc&limit=15", {
-          method: "GET"
-        });
-
-        if (!Array.isArray(data) || data.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Még nincs krónikás a listán.</td></tr>`;
-          return;
-        }
-
-        tbody.innerHTML = data.map((p, idx) => `
-          <tr>
-            <td>${idx + 1}.</td>
-            <td><strong>${escapeHtml(p.player_name)}</strong></td>
-            <td>${p.xp}</td>
-            <td>${p.gold}</td>
-            <td>${p.best_wpm} WPM</td>
-          </tr>
-        `).join("");
-      } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="5">Hiba: ${escapeHtml(err.message)}</td></tr>`;
-      }
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
-
-    document.getElementById("refresh-lb-btn").addEventListener("click", loadLeaderboard);
-  </script>
+  <script src="api.js"></script>
+  <script src="words.js"></script>
+  <script src="game.js"></script>
 </body>
 </html>
