@@ -55,12 +55,12 @@ const targetWordEl = document.getElementById("target-word");
 const typingInput = document.getElementById("typing-input");
 const progressText = document.getElementById("progress-text");
 
-// --- RADIÁN MENÜ FELÉPÍTÉSE ---
 const radialBackdrop = document.getElementById("radial-modal-backdrop");
 const openRadialBtn = document.getElementById("open-radial-btn");
 const closeRadialBtn = document.getElementById("close-radial-btn");
 const radialModalHint = document.getElementById("radial-modal-hint");
 
+// --- RADIÁN MENÜ FELÉPÍTÉSE ---
 function buildRadialMenu() {
   radialStage.querySelectorAll(".radial-node").forEach((el) => el.remove());
 
@@ -76,8 +76,7 @@ function buildRadialMenu() {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = `radial-node${item.enabled ? "" : " locked"}`;
-    btn.style.setProperty("--rx", `${rx}px`);
-    btn.style.setProperty("--ry", `${ry}px`);
+    btn.style.setProperty("--rx", `${rx}px`); btn.style.setProperty("--ry", `${ry}px`);
     btn.innerHTML = `
       <span class="radial-icon">${item.icon}</span>
       <span class="radial-label">${item.label}</span>
@@ -120,6 +119,27 @@ function closeRadialPanel() {
   radialBackdrop.classList.add("hidden");
 }
 
+function showRadialMenu() {
+  resetQuestPrompt();
+  radialMenuView.classList.remove("hidden");
+  typingQuestView.classList.add("hidden");
+  openRadialPanel();
+}
+
+function openTypingQuest() {
+  radialMenuView.classList.add("hidden");
+  typingQuestView.classList.remove("hidden");
+  resetQuestPrompt();
+}
+
+function resetQuestPrompt() {
+  typingInput.disabled = true;
+  typingInput.value = "";
+  targetWordEl.textContent = "Kattints az Indításra!";
+  progressText.textContent = "Készen állsz?";
+  gameStatus.textContent = "";
+}
+
 openRadialBtn.addEventListener("click", openRadialPanel);
 closeRadialBtn.addEventListener("click", closeRadialPanel);
 
@@ -140,6 +160,13 @@ document.addEventListener("keydown", (e) => {
     closeRadialPanel();
   }
 });
+
+window.addEventListener("resize", () => {
+  if (!gameView.classList.contains("hidden") && !radialBackdrop.classList.contains("hidden")) {
+    buildRadialMenu();
+  }
+});
+
 // --- BEJELENTKEZÉS / REGISZTRÁCIÓ ---
 document.getElementById("login-btn").addEventListener("click", async () => {
   const name = document.getElementById("player-name").value.trim();
@@ -172,6 +199,7 @@ document.getElementById("login-btn").addEventListener("click", async () => {
 });
 
 document.getElementById("logout-btn").addEventListener("click", () => {
+  closeRadialPanel();
   currentPlayer = null;
   gameView.classList.add("hidden");
   loginView.classList.remove("hidden");
@@ -204,7 +232,7 @@ document.getElementById("start-btn").addEventListener("click", () => {
 });
 
 function showCurrentWord() {
-  progressText.textContent = `Szó: ${currentIndex + 1} / ${roundWords.length}`;
+  progressText.textContent = `Szó: ${currentIndex + 1} /${roundWords.length}`;
   targetWordEl.textContent = roundWords[currentIndex];
 }
 
@@ -237,56 +265,4 @@ async function finishRound() {
 
   targetWordEl.textContent = "Küldetés teljesítve!";
   progressText.textContent = "Kész!";
-  gameStatus.textContent = `Sebesség: ${wpm} WPM | Jutalom: +${earnedXp} XP, +${earnedGold} arany. Mentés...`;
-
-  try {
-    currentPlayer = await TintautApi.updatePlayerStats(currentPlayer.id, {
-      xp: newXp,
-      gold: newGold,
-      best_wpm: newBestWpm
-    });
-
-    updateStatsUI();
-    gameStatus.textContent = `✅ Mentve! Sebesség: ${wpm} WPM (+${earnedXp} XP, +${earnedGold} arany)`;
-    loadLeaderboard();
-  } catch (err) {
-    gameStatus.textContent = "Hiba a mentésnél: " + err.message;
-  }
-}
-
-// --- RANGLISTA ---
-async function loadLeaderboard() {
-  const tbody = document.getElementById("leaderboard-body");
-  try {
-    const data = await TintautApi.fetchLeaderboard(15);
-
-    if (!Array.isArray(data) || data.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Még nincs krónikás a listán.</td></tr>`;
-      return;
-    }
-
-    tbody.innerHTML = data.map((p, idx) => `
-      <tr>
-        <td>${idx + 1}.</td>
-        <td><strong>${escapeHtml(p.player_name)}</strong></td>
-        <td>${p.xp}</td>
-        <td>${p.gold}</td>
-        <td>${p.best_wpm} WPM</td>
-      </tr>
-    `).join("");
-  } catch (err) {
-    tbody.innerHTML = `<tr><td colspan="5">Hiba: ${escapeHtml(err.message)}</td></tr>`;
-  }
-}
-
-function escapeHtml(str) {
-  return str.replace(/[&<>"']/g, (m) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[m]));
-}
-
-document.getElementById("refresh-lb-btn").addEventListener("click", loadLeaderboard);
+  gameStatus.textContent = `Sebesség: ${wpm} WPM \vert{} Jutalom: +${earnedXp} XP, +
