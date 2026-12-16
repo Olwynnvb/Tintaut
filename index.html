@@ -20,7 +20,7 @@
       <div class="form-row">
         <input type="text" id="player-name" placeholder="Írnok neve (pl. tomi)" maxlength="24" />
         <input type="password" id="player-pin" placeholder="PIN (pl. 1234)" maxlength="8" />
-        <button id="login-btn">Belépés</button>
+        <button type="button" id="login-btn">Belépés</button>
       </div>
       <div id="login-status" class="status-msg"></div>
     </div>
@@ -32,10 +32,10 @@
         <span>✨ XP: <span id="stat-xp">0</span></span>
         <span>🪙 Arany: <span id="stat-gold">0</span></span>
         <span>⚡ Rekord: <span id="stat-wpm">0</span> WPM</span>
-        <button id="logout-btn" class="secondary" style="padding: 6px 12px; font-size: 0.9rem;">Kilépés</button>
+        <button type="button" id="logout-btn" class="secondary" style="padding: 6px 12px; font-size: 0.9rem;">Kilépés</button>
       </div>
 
-<!-- RADIÁN MENÜ (FELUGRÓ PANEL) -->
+      <!-- RADIÁN MENÜ (FELUGRÓ PANEL INDÍTÓ) -->
       <div id="radial-menu-view" class="card">
         <div class="radial-open-bar">
           <div>
@@ -47,32 +47,10 @@
         <div id="radial-status" class="status-msg"></div>
       </div>
 
-      <div id="radial-modal-backdrop" class="radial-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="radial-modal-title">
-        <div class="radial-popup-panel">
-          <div class="radial-popup-header">
-            <span id="radial-modal-title">🧭 Krónikás Radián Panel</span>
-            <button type="button" id="close-radial-btn" class="secondary radial-close-btn" title="Bezárás (Esc)">✕</button>
-          </div>
-
-          <div class="radial-stage" id="radial-stage" aria-label="Radián menü">
-            <div class="radial-ring"></div>
-            <div class="radial-center">
-              <div class="radial-center-title">TINTAÚT</div>
-              <div id="radial-center-sub" class="radial-center-sub">Válassz célt</div>
-            </div>
-          </div>
-
-          <div id="radial-modal-hint" class="radial-popup-footer">
-            Kattints egy menüpontra • Bezárás: <strong>ESC</strong> vagy <strong>✕</strong>
-          </div>
-        </div>
-      </div>
-	  
-
       <!-- GYORSÍRÁSI KÜLDETÉS NÉZET -->
       <div id="typing-quest-view" class="card hidden">
         <div class="quest-topbar">
-          <button id="back-to-menu-btn" class="secondary" style="padding: 6px 12px; font-size: 0.9rem;">
+          <button type="button" id="back-to-menu-btn" class="secondary" style="padding: 6px 12px; font-size: 0.9rem;">
             ← Radián menü
           </button>
           <strong>📜 Gyorsírási Küldetés (5 szó)</strong>
@@ -84,7 +62,7 @@
         <input type="text" id="typing-input" class="typing-input" placeholder="Ide gépeld a fenti szót..." disabled autocomplete="off" />
 
         <div style="text-align:center; margin-top: 16px;">
-          <button id="start-btn">Új Küldetés Indítása</button>
+          <button type="button" id="start-btn">Új Küldetés Indítása</button>
         </div>
         <div id="game-status" class="status-msg"></div>
       </div>
@@ -93,7 +71,7 @@
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <strong>🏆 Krónikások Dicsőségfala (Élő Ranglista)</strong>
-          <button id="refresh-lb-btn" class="secondary" style="padding: 4px 10px; font-size: 0.85rem;">Frissítés</button>
+          <button type="button" id="refresh-lb-btn" class="secondary" style="padding: 4px 10px; font-size: 0.85rem;">Frissítés</button>
         </div>
         <table>
           <thead>
@@ -109,6 +87,28 @@
             <tr><td colspan="5" style="text-align:center;">Betöltés...</td></tr>
           </tbody>
         </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- FELUGRÓ RADIÁN PANEL -->
+  <div id="radial-modal-backdrop" class="radial-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="radial-modal-title">
+    <div class="radial-popup-panel">
+      <div class="radial-popup-header">
+        <span id="radial-modal-title">🧭 Krónikás Radián Panel</span>
+        <button type="button" id="close-radial-btn" class="secondary radial-close-btn" title="Bezárás (Esc)">✕</button>
+      </div>
+
+      <div class="radial-stage" id="radial-stage" aria-label="Radián menü">
+        <div class="radial-ring"></div>
+        <div class="radial-center">
+          <div class="radial-center-title">TINTAÚT</div>
+          <div id="radial-center-sub" class="radial-center-sub">Válassz célt</div>
+        </div>
+      </div>
+
+      <div id="radial-modal-hint" class="radial-popup-footer">
+        Kattints egy menüpontra • Bezárás: <strong>ESC</strong> vagy <strong>✕</strong>
       </div>
     </div>
   </div>
