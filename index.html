@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tintaút – Krónikások Próbája</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --parchment-light: #f4e8c1;
@@ -191,7 +190,7 @@
         Add meg a neved és egy 4 jegyű PIN-kódot! Ha még nincs karaktered, automatikusan létrehozzuk.
       </p>
       <div class="form-row">
-        <input type="text" id="player-name" placeholder="Írnok neve (pl. Bence)" maxlength="24" />
+        <input type="text" id="player-name" placeholder="Írnok neve (pl. tomi)" maxlength="24" />
         <input type="password" id="player-pin" placeholder="PIN (pl. 1234)" maxlength="8" />
         <button id="login-btn">Belépés</button>
       </div>
@@ -248,16 +247,39 @@
   </div>
 
   <script>
-    // --- SUPABASE KAPCSOLAT (storage nélkül, hogy ne akadjon el adatvédelmi beállításoknál) ---
+    // --- SUPABASE REST API KAPCSOLAT (storage nélkül) ---
     const SUPABASE_URL = "https://gaoxwgtdwvetusskpunk.supabase.co";
     const SUPABASE_KEY = "sb_publishable_QYW368KUCfGAMLD2onDPwA_K9jPfKWS";
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-      auth: {
-        persistSession: false,
-        autoRefreshToken: false,
-        detectSessionInUrl: false
+    const REST_URL = `${SUPABASE_URL}/rest/v1/tintaut_players`;
+
+    async function sbRequest(pathAndQuery, options = {}) {
+      const response = await fetch(`${REST_URL}${pathAndQuery}`, {
+        ...options,
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Authorization": `Bearer ${SUPABASE_KEY}`,
+          "Content-Type": "application/json",
+          ...(options.headers || {})
+        }
+      });
+
+      const text = await response.text();
+      let data = null;
+      if (text) {
+        try {
+          data = JSON.parse(text);
+        } catch {
+          data = text;
+        }
       }
-    });
+
+      if (!response.ok) {
+        const msg = (data && (data.message || data.error_description || data.hint)) || `HTTP ${response.status}`;
+        throw new Error(msg);
+      }
+
+      return data;
+    }
 
     // --- SZÓKÉSZLET ---
     const WORD_POOL = [
@@ -295,16 +317,9 @@
       loginStatus.textContent = "Kapcsolódás a levéltárhoz...";
 
       try {
-        const { data: existing, error: fetchError } = await db
-          .from("tintaut_players")
-          .select("*")
-          .eq("player_name", name)
-          .maybeSingle();
-
-        if (fetchError) {
-          loginStatus.textContent = "Adatbázis hiba: " + fetchError.message;
-          return;
-        }
+        const query = `?player_name=eq.${encodeURIComponent(name)}&select=*`;
+        const rows = await sbRequest(query, { method: "GET" });
+        const existing = Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
 
         if (existing) {
           if (existing.pin_code !== pin) {
@@ -313,17 +328,18 @@
           }
           currentPlayer = existing;
         } else {
-          const { data: created, error: insertError } = await db
-            .from("tintaut_players")
-            .insert([{ player_name: name, pin_code: pin, xp: 0, gold: 10, best_wpm: 0 }])
-            .select()
-            .single();
-
-          if (insertError) {
-            loginStatus.textContent = "Nem sikerült létrehozni a karaktert: " + insertError.message;
-            return;
-          }
-          currentPlayer = created;
+          const createdRows = await sbRequest("", {
+            method: "POST",
+            headers: { "Prefer": "return=representation" },
+            body: JSON.stringify([{
+              player_name: name,
+              pin_code: pin,
+              xp: 0,
+              gold: 10,
+              best_wpm: 0
+            }])
+          });
+          currentPlayer = Array.isArray(createdRows) ? createdRows[0] : createdRows;
         }
 
         loginStatus.textContent = "";
@@ -332,7 +348,7 @@
         gameView.classList.remove("hidden");
         loadLeaderboard();
       } catch (err) {
-        loginStatus.textContent = "Váratlan hiba: " + err.message;
+        loginStatus.textContent = "Hiba: " + err.message;
       }
     });
 
@@ -367,4 +383,97 @@
       typingInput.focus();
     });
 
-    function showCurrent
+    function showCurrentWord() {
+      progressText.textContent = `Szó: ${currentIndex + 1} / ${roundWords.length}`;
+      targetWordEl.textContent = roundWords[currentIndex];
+    }
+
+    typingInput.addEventListener("input", async () => {
+      const expected = roundWords[currentIndex];
+      const typed = typingInput.value;
+
+      if (typed === expected) {
+        currentIndex++;
+        typingInput.value = "";
+
+        if (currentIndex < roundWords.length) {
+          showCurrentWord();
+        } else {
+          await finishRound();
+        }
+      }
+    });
+
+    async function finishRound() {
+      typingInput.disabled = true;
+      const elapsedMinutes = (Date.now() - startTime) / 60000;
+      const wpm = Math.max(1, Math.round((totalChars / 5) / elapsedMinutes));
+      const earnedXp = 25 + Math.round(wpm * 0.5);
+      const earnedGold = 5 + Math.floor(wpm / 10);
+
+      const newXp = currentPlayer.xp + earnedXp;
+      const newGold = currentPlayer.gold + earnedGold;
+      const newBestWpm = Math.max(currentPlayer.best_wpm, wpm);
+
+      targetWordEl.textContent = "Küldetés teljesítve!";
+      progressText.textContent = "Kész!";
+      gameStatus.textContent = `Sebesség: ${wpm} WPM | Jutalom: +${earnedXp} XP, +${earnedGold} arany. Mentés...`;
+
+      try {
+        const updatedRows = await sbRequest(`?id=eq.${encodeURIComponent(currentPlayer.id)}`, {
+          method: "PATCH",
+          headers: { "Prefer": "return=representation" },
+          body: JSON.stringify({
+            xp: newXp,
+            gold: newGold,
+            best_wpm: newBestWpm,
+            updated_at: new Date().toISOString()
+          })
+        });
+
+        currentPlayer = Array.isArray(updatedRows) ? updatedRows[0] : updatedRows;
+        updateStatsUI();
+        gameStatus.textContent = `✅ Mentve! Sebesség: ${wpm} WPM (+${earnedXp} XP, +${earnedGold} arany)`;
+        loadLeaderboard();
+      } catch (err) {
+        gameStatus.textContent = "Hiba a mentésnél: " + err.message;
+      }
+    }
+
+    // --- RANGLISTA ---
+    async function loadLeaderboard() {
+      const tbody = document.getElementById("leaderboard-body");
+      try {
+        const data = await sbRequest("?select=player_name,xp,gold,best_wpm&order=xp.desc&limit=15", {
+          method: "GET"
+        });
+
+        if (!Array.isArray(data) || data.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Még nincs krónikás a listán.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = data.map((p, idx) => `
+          <tr>
+            <td>${idx + 1}.</td>
+            <td><strong>${escapeHtml(p.player_name)}</strong></td>
+            <td>${p.xp}</td>
+            <td>${p.gold}</td>
+            <td>${p.best_wpm} WPM</td>
+          </tr>
+        `).join("");
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5">Hiba: ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    document.getElementById("refresh-lb-btn").addEventListener("click", loadLeaderboard);
+  </script>
+</body>
+</html>
