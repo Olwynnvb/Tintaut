@@ -35,24 +35,39 @@
         <button id="logout-btn" class="secondary" style="padding: 6px 12px; font-size: 0.9rem;">Kilépés</button>
       </div>
 
-      <!-- RADIÁN MENÜ -->
+<!-- RADIÁN MENÜ (FELUGRÓ PANEL) -->
       <div id="radial-menu-view" class="card">
-        <div class="radial-header">
-          <strong>🧭 Krónikás Iránytű – Válassz ösvényt</strong>
-          <span class="hint-text">Kattints egy menüpontra az indításhoz</span>
-        </div>
-
-        <div class="radial-stage" id="radial-stage" aria-label="Radián menü">
-          <div class="radial-ring"></div>
-          <div class="radial-center">
-            <div class="radial-center-title">TINTAÚT</div>
-            <div id="radial-center-sub" class="radial-center-sub">Válassz célt</div>
+        <div class="radial-open-bar">
+          <div>
+            <strong>🧭 Krónikás Iránytű</strong>
+            <div class="hint-text">Nyisd meg a felugró körkörös menüt (vagy jobb klikk a játékmezőn)</div>
           </div>
-          <!-- A sugárirányú gombokat a game.js helyezi el körben -->
+          <button type="button" id="open-radial-btn">Radián Panel Megnyitása</button>
         </div>
-
         <div id="radial-status" class="status-msg"></div>
       </div>
+
+      <div id="radial-modal-backdrop" class="radial-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="radial-modal-title">
+        <div class="radial-popup-panel">
+          <div class="radial-popup-header">
+            <span id="radial-modal-title">🧭 Krónikás Radián Panel</span>
+            <button type="button" id="close-radial-btn" class="secondary radial-close-btn" title="Bezárás (Esc)">✕</button>
+          </div>
+
+          <div class="radial-stage" id="radial-stage" aria-label="Radián menü">
+            <div class="radial-ring"></div>
+            <div class="radial-center">
+              <div class="radial-center-title">TINTAÚT</div>
+              <div id="radial-center-sub" class="radial-center-sub">Válassz célt</div>
+            </div>
+          </div>
+
+          <div id="radial-modal-hint" class="radial-popup-footer">
+            Kattints egy menüpontra • Bezárás: <strong>ESC</strong> vagy <strong>✕</strong>
+          </div>
+        </div>
+      </div>
+	  
 
       <!-- GYORSÍRÁSI KÜLDETÉS NÉZET -->
       <div id="typing-quest-view" class="card hidden">

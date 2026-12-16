@@ -56,15 +56,19 @@ const typingInput = document.getElementById("typing-input");
 const progressText = document.getElementById("progress-text");
 
 // --- RADIÁN MENÜ FELÉPÍTÉSE ---
+const radialBackdrop = document.getElementById("radial-modal-backdrop");
+const openRadialBtn = document.getElementById("open-radial-btn");
+const closeRadialBtn = document.getElementById("close-radial-btn");
+const radialModalHint = document.getElementById("radial-modal-hint");
+
 function buildRadialMenu() {
   radialStage.querySelectorAll(".radial-node").forEach((el) => el.remove());
 
   const isNarrow = window.innerWidth <= 540;
-  const radius = isNarrow ? 112 : 155;
+  const radius = isNarrow ? 108 : 148;
   const total = RADIAL_MENU_ITEMS.length;
 
   RADIAL_MENU_ITEMS.forEach((item, index) => {
-    // -90 foktól indul (felülről), óramutató járásával körbe
     const angleRad = ((-90 + (360 / total) * index) * Math.PI) / 180;
     const rx = Math.round(Math.cos(angleRad) * radius);
     const ry = Math.round(Math.sin(angleRad) * radius);
@@ -91,9 +95,12 @@ function buildRadialMenu() {
     btn.addEventListener("click", () => {
       if (item.enabled && typeof item.action === "function") {
         radialStatus.textContent = "";
+        closeRadialPanel();
         item.action();
       } else {
-        radialStatus.textContent = item.soonText || "Ez a menüpont még fejlesztés alatt áll.";
+        const msg = item.soonText || "Ez a menüpont még fejlesztés alatt áll.";
+        radialStatus.textContent = msg;
+        radialModalHint.textContent = msg;
       }
     });
 
@@ -101,34 +108,38 @@ function buildRadialMenu() {
   });
 }
 
-function showRadialMenu() {
-  typingInput.disabled = true;
-  typingQuestView.classList.add("hidden");
-  radialMenuView.classList.remove("hidden");
-  radialStatus.textContent = "";
+function openRadialPanel() {
+  if (gameView.classList.contains("hidden")) return;
+  radialModalHint.innerHTML = 'Kattints egy menüpontra • Bezárás: <strong>ESC</strong> vagy <strong>✕</strong>';
+  radialCenterSub.textContent = "Válassz célt";
+  radialBackdrop.classList.remove("hidden");
   buildRadialMenu();
 }
 
-function openTypingQuest() {
-  radialMenuView.classList.add("hidden");
-  typingQuestView.classList.remove("hidden");
-  resetQuestPrompt();
+function closeRadialPanel() {
+  radialBackdrop.classList.add("hidden");
 }
 
-function resetQuestPrompt() {
-  typingInput.disabled = true;
-  typingInput.value = "";
-  targetWordEl.textContent = "Kattints az Indításra!";
-  progressText.textContent = "Készen állsz?";
-  gameStatus.textContent = "";
-}
+openRadialBtn.addEventListener("click", openRadialPanel);
+closeRadialBtn.addEventListener("click", closeRadialPanel);
 
-window.addEventListener("resize", () => {
-  if (!gameView.classList.contains("hidden") && !radialMenuView.classList.contains("hidden")) {
-    buildRadialMenu();
+radialBackdrop.addEventListener("click", (e) => {
+  if (e.target === radialBackdrop) {
+    closeRadialPanel();
   }
 });
 
+gameView.addEventListener("contextmenu", (e) => {
+  if (!typingQuestView.classList.contains("hidden")) return;
+  e.preventDefault();
+  openRadialPanel();
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !radialBackdrop.classList.contains("hidden")) {
+    closeRadialPanel();
+  }
+});
 // --- BEJELENTKEZÉS / REGISZTRÁCIÓ ---
 document.getElementById("login-btn").addEventListener("click", async () => {
   const name = document.getElementById("player-name").value.trim();
